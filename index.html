@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Ground — Dombivli's Most Premium Gaming Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00f5ff;
+    --magenta: #ff0080;
+    --gold: #ffd700;
+    --bg: #020408;
+    --bg2: #050d15;
+    --bg3: #081420;
+    --surface: #0a1628;
+    --surface2: #0f1f38;
+    --text: #e0f4ff;
+    --muted: #6a8ca8;
+    --border: rgba(0,245,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── GRID BG ── */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 5%;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(2,4,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .nav-logo span { -webkit-text-fill-color: white; font-weight: 400; font-size: 0.7rem; display: block; letter-spacing: 0.3em; margin-top: -4px; }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--cyan);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan) !important;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.85rem !important;
+    transition: background 0.2s, color 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--cyan) !important;
+    color: var(--bg) !important;
+  }
+
+  .nav-cta::after { display: none !important; }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--cyan);
+    transition: all 0.3s;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 5% 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 60%, rgba(0,245,255,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,0,128,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(0,245,255,0.05) 0%, transparent 60%);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(0,245,255,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    margin-bottom: 2rem;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+
+  .hero-badge::before { content: '●'; animation: blink 1.5s infinite; }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.8s 0.15s ease both;
+  }
+
+  .hero-title .line1 { display: block; color: white; }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--cyan) 0%, var(--magenta) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.8s 0.3s ease both;
+  }
+
+  .hero-sub strong { color: var(--text); }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeSlideUp 0.8s 0.45s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(90deg, var(--cyan), #00b8d4);
+    color: var(--bg);
+    border: none;
+    padding: 0.85rem 2.5rem;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: filter 0.2s, transform 0.2s;
+  }
+
+  .btn-primary:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--magenta);
+    border: 1px solid var(--magenta);
+    padding: 0.85rem 2.5rem;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .btn-secondary:hover { background: var(--magenta); color: white; transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    animation: fadeSlideUp 0.8s 0.6s ease both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 2.2rem;
+    background: linear-gradient(180deg, white, var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 5%; }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--cyan); opacity: 0.4; }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--bg2); position: relative; }
+  #services .grid-bg { position: absolute; inset: 0; opacity: 0.5; }
+
+  .services-header { margin-bottom: 3.5rem; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    background: var(--bg2);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: default;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,255,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .service-card:hover { background: var(--surface); }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-card:hover .service-icon { color: var(--cyan); filter: drop-shadow(0 0 12px var(--cyan)); }
+
+  .service-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    transition: color 0.3s, filter 0.3s;
+    line-height: 1;
+  }
+
+  .service-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+    color: white;
+  }
+
+  .service-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .service-tag {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    border: 1px solid rgba(0,245,255,0.25);
+    padding: 0.25rem 0.6rem;
+  }
+
+  /* ── SPECS ── */
+  #specs {
+    background: var(--bg3);
+    position: relative;
+  }
+
+  .specs-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .specs-list { margin-top: 2rem; }
+
+  .spec-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .spec-item:last-child { border-bottom: none; }
+
+  .spec-dot {
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .spec-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .spec-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--cyan);
+    text-align: right;
+  }
+
+  .spec-bar-wrap {
+    grid-column: 2 / 4;
+    height: 2px;
+    background: rgba(0,245,255,0.1);
+    margin-top: -8px;
+  }
+
+  .spec-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .specs-visual {
+    position: relative;
+  }
+
+  .terminal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 2;
+    position: relative;
+  }
+
+  .terminal-box::before {
+    content: '● ● ●';
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .t-green { color: #00ff88; }
+  .t-cyan { color: var(--cyan); }
+  .t-magenta { color: var(--magenta); }
+  .t-muted { color: var(--muted); }
+  .t-gold { color: var(--gold); }
+
+  .cursor-blink { animation: blink 1s infinite; }
+
+  /* ── PRICING ── */
+  #pricing { background: var(--bg); }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .price-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+
+  .price-card:hover { border-color: rgba(0,245,255,0.4); transform: translateY(-4px); }
+  .price-card:hover::after { background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+
+  .price-card.featured {
+    border-color: rgba(0,245,255,0.4);
+    background: var(--surface2);
+  }
+  .price-card.featured::after { background: linear-gradient(90deg, var(--cyan), var(--magenta)); }
+
+  .featured-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    color: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    padding: 0.2rem 0.6rem;
+    font-weight: 700;
+  }
+
+  .price-type {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .price-amount {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 2.8rem;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .price-amount sup {
+    font-size: 1.2rem;
+    vertical-align: super;
+    font-weight: 600;
+    margin-right: 2px;
+  }
+
+  .price-period {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+
+  .price-features {
+    list-style: none;
+    margin-bottom: 2rem;
+  }
+
+  .price-features li {
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .price-features li:last-child { border-bottom: none; }
+
+  .price-features li::before {
+    content: '—';
+    color: var(--cyan);
+    font-family: monospace;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .price-features li.active { color: var(--text); }
+
+  /* ── REVIEWS ── */
+  #reviews { background: var(--bg2); }
+
+  .rating-hero {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .rating-num-big {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 5rem;
+    line-height: 1;
+    background: linear-gradient(180deg, var(--gold), #ff8c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .rating-info { flex: 1; min-width: 200px; }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  .star { color: var(--gold); font-size: 1.4rem; filter: drop-shadow(0 0 4px var(--gold)); }
+
+  .rating-count { color: var(--muted); font-size: 0.9rem; }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .review-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .review-card:hover { border-color: rgba(0,245,255,0.3); }
+
+  .review-stars { display: flex; gap: 3px; margin-bottom: 1rem; }
+  .review-stars .star { font-size: 0.9rem; }
+
+  .review-text {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    font-style: italic;
+  }
+
+  .review-text::before { content: '"'; color: var(--cyan); font-size: 1.5rem; line-height: 0; vertical-align: -0.4em; margin-right: 4px; }
+
+  .review-author {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: white;
+    letter-spacing: 0.05em;
+  }
+
+  .review-source {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── LOCATION ── */
+  #location { background: var(--bg); }
+
+  .location-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .info-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .info-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .info-val {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .map-embed {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    aspect-ratio: 4/3;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-embed iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    filter: grayscale(1) invert(0.9) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+  }
+
+  .map-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 2px solid rgba(0,245,255,0.15);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5% 2rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .footer-brand .nav-logo { font-size: 1.2rem; }
+  .footer-brand p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 260px;
+    line-height: 1.6;
+  }
+
+  .footer-links h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-links ul { list-style: none; }
+  .footer-links li { margin-bottom: 0.6rem; }
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--cyan); }
+
+  .footer-social {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 1rem;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .social-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-bottom p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .rating-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+  }
+
+  /* ── MOBILE MENU ── */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    top: 70px; left: 0; right: 0;
+    background: rgba(2,4,8,0.98);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 999;
+    padding: 1.5rem 5%;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── GLITCH TEXT ── */
+  .glitch {
+    position: relative;
+  }
+
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    background: linear-gradient(90deg, var(--cyan) 0%, var(--magenta) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    width: 100%;
+  }
+
+  .glitch::before {
+    animation: glitch1 4s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%);
+  }
+
+  .glitch::after {
+    animation: glitch2 4s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: none; opacity: 1; }
+    92% { transform: translateX(-3px); opacity: 0.8; }
+    94% { transform: translateX(3px); opacity: 0.8; }
+    96% { transform: translateX(-2px); }
+  }
+
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: none; opacity: 1; }
+    93% { transform: translateX(3px); opacity: 0.8; }
+    95% { transform: translateX(-3px); opacity: 0.8; }
+    97% { transform: translateX(2px); }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── SCANLINE EFFECT ── */
+  .scanline-section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.07) 3px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* ── NEON GLOW DIVIDER ── */
+  .neon-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan) 30%, var(--magenta) 70%, transparent);
+    margin: 0;
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .specs-inner { grid-template-columns: 1fr; }
+    .location-inner { grid-template-columns: 1fr; }
+    .specs-visual { order: -1; }
+  }
+
+  @media (max-width: 600px) {
+    section { padding: 4rem 5%; }
+    .hero-stats { gap: 1.5rem; }
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    GAME<span style="display:inline;-webkit-text-fill-color:white;">GROUND</span>
+    <span>DOMBIVLI STATION</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#specs">Tech</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#location">Visit</a></li>
+    <li><a href="tel:9653473934" class="nav-cta">Book Now</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#services" onclick="toggleMenu()">Services</a>
+  <a href="#specs" onclick="toggleMenu()">Tech Specs</a>
+  <a href="#pricing" onclick="toggleMenu()">Pricing</a>
+  <a href="#reviews" onclick="toggleMenu()">Reviews</a>
+  <a href="#location" onclick="toggleMenu()">Visit Us</a>
+  <a href="tel:9653473934" style="color:var(--cyan)">📞 Book Now: 9653473934</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" class="grid-bg scanline-section">
+  <div id="particles"></div>
+
+  <div class="hero-badge">LIVE — KALYAN & DOMBIVLI'S MOST PREMIUM GAMING CAFE</div>
+
+  <h1 class="hero-title">
+    <span class="line1">GAME</span>
+    <span class="line2 glitch" data-text="GROUND">GROUND</span>
+  </h1>
+
+  <p class="hero-sub">
+    <strong>50 Series PCs · 240Hz Displays · PS5 · Car Simulator · Pool</strong><br>
+    Where Esports meets community. The ultimate gaming arena in Dombivli.
+  </p>
+
+  <div class="hero-btns">
+    <a href="tel:9653473934" class="btn-primary">⚡ Book A Session</a>
+    <a href="#services" class="btn-secondary">Explore Stations</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-target="4.9">4.9</div>
+      <div class="hero-stat-label">★ Rating</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">266+</div>
+      <div class="hero-stat-label">Reviews</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">50</div>
+      <div class="hero-stat-label">PC Stations</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">240Hz</div>
+      <div class="hero-stat-label">Refresh Rate</div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- SERVICES -->
+<section id="services" style="position:relative;">
+  <div class="grid-bg" style="position:absolute;inset:0;opacity:0.3;"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="services-header reveal">
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title">Our Gaming <span style="color:var(--cyan)">Stations</span></h2>
+      <p class="section-desc">Every station engineered for peak performance. Zero lag. Maximum immersion.</p>
+    </div>
+
+    <div class="services-grid reveal reveal-delay-1">
+      <div class="service-card">
+        <div class="service-num">01 // PC GAMING</div>
+        <div class="service-icon">🖥️</div>
+        <div class="service-title">High-Performance PC Gaming</div>
+        <div class="service-desc">50 premium gaming rigs powered by RTX 50 Series GPUs. Crystal-clear 240Hz displays ensure every frame is buttery smooth — no tearing, no lag, no excuses.</div>
+        <span class="service-tag">50 SERIES GPU · 240HZ · ZERO LAG</span>
+      </div>
+
+      <div class="service-card">
+        <div class="service-num">02 // PLAYSTATION 5</div>
+        <div class="service-icon">🎮</div>
+        <div class="service-title">PlayStation 5 Console</div>
+        <div class="service-desc">Experience next-gen gaming on Sony's flagship PS5. Play the latest AAA titles with DualSense haptic feedback, 4K resolution, and ultra-fast SSD loading speeds.</div>
+        <span class="service-tag">PS5 · 4K · DUALSENSE</span>
+      </div>
+
+      <div class="service-card">
+        <div class="service-num">03 // CAR SIMULATOR</div>
+        <div class="service-icon">🚗</div>
+        <div class="service-title">Racing Car Simulator</div>
+        <div class="service-desc">Strap in for an adrenaline rush. Our full-motion racing simulator offers force-feedback steering, pedals, and a full wraparound cockpit — the closest thing to real track racing.</div>
+        <span class="service-tag">FORCE FEEDBACK · IMMERSIVE COCKPIT</span>
+      </div>
+
+      <div class="service-card">
+        <div class="service-num">04 // BILLIARDS</div>
+        <div class="service-icon">🎱</div>
+        <div class="service-title">Pool / Billiards Table</div>
+        <div class="service-desc">Take a break from the screens and challenge a friend to a match. Our premium billiards table is perfect for unwinding between gaming sessions.</div>
+        <span class="service-tag">PREMIUM FELT · PRO CUES</span>
+      </div>
+
+      <div class="service-card">
+        <div class="service-num">05 // ESPORTS HUB</div>
+        <div class="service-icon">🏆</div>
+        <div class="service-title">Esports & Tournaments</div>
+        <div class="service-desc">Compete, rank up, and claim glory. We host regular LAN tournaments and esports events. Whether you're a casual gamer or a pro grinder, this is your arena.</div>
+        <span class="service-tag">TOURNAMENTS · LAN EVENTS · RANKED</span>
+      </div>
+
+      <div class="service-card">
+        <div class="service-num">06 // COMMUNITY</div>
+        <div class="service-icon">👾</div>
+        <div class="service-title">Community & Vibes</div>
+        <div class="service-desc">More than a gaming cafe — it's a culture. Meet fellow gamers, build squads, and be part of Dombivli's most thriving gaming community. The energy here is unmatched.</div>
+        <span class="service-tag">COMMUNITY · EVENTS · SQUADS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- SPECS -->
+<section id="specs">
+  <div class="specs-inner">
+    <div>
+      <div class="section-label reveal">Tech Specs</div>
+      <h2 class="section-title reveal reveal-delay-1">Built For <span style="color:var(--cyan)">Dominance</span></h2>
+      <p class="section-desc reveal reveal-delay-2">We don't cut corners. Every station is configured to deliver professional-grade performance for competitive and casual gaming alike.</p>
+
+      <div class="specs-list reveal reveal-delay-3">
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">GPU Generation</div>
+          <div class="spec-val">50 SERIES</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:98%"></div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">Monitor Refresh Rate</div>
+          <div class="spec-val">240Hz</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:95%"></div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">Gaming Stations</div>
+          <div class="spec-val">50 PCs</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:85%"></div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">Console</div>
+          <div class="spec-val">PS5</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:100%"></div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">Network</div>
+          <div class="spec-val">HIGH-SPEED LAN</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:92%"></div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-dot"></div>
+          <div class="spec-name">Customer Rating</div>
+          <div class="spec-val">4.9 / 5.0</div>
+          <div class="spec-bar-wrap"><div class="spec-bar" style="width:98%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specs-visual reveal reveal-delay-2">
+      <div class="terminal-box">
+        <div class="t-muted">// GAME GROUND — SYSTEM STATUS</div>
+        <div><span class="t-cyan">station</span> <span class="t-muted">:</span> <span class="t-green">ALL ONLINE</span></div>
+        <div><span class="t-cyan">gpu</span> <span class="t-muted">:</span> <span class="t-green">RTX 50 SERIES</span></div>
+        <div><span class="t-cyan">display</span> <span class="t-muted">:</span> <span class="t-green">240Hz / 1ms</span></div>
+        <div><span class="t-cyan">console</span> <span class="t-muted">:</span> <span class="t-green">PS5 ✓</span></div>
+        <div><span class="t-cyan">simulator</span> <span class="t-muted">:</span> <span class="t-green">CAR SIM ✓</span></div>
+        <div><span class="t-cyan">pool</span> <span class="t-muted">:</span> <span class="t-green">AVAILABLE ✓</span></div>
+        <div><span class="t-cyan">network</span> <span class="t-muted">:</span> <span class="t-green">HIGH-SPEED LAN</span></div>
+        <div><span class="t-cyan">rating</span> <span class="t-muted">:</span> <span class="t-gold">★ 4.9 / 5.0</span></div>
+        <div><span class="t-cyan">location</span> <span class="t-muted">:</span> <span class="t-magenta">DOMBIVLI EAST</span></div>
+        <div style="margin-top:0.5rem"><span class="t-green">► READY TO PLAY</span> <span class="cursor-blink t-cyan">_</span></div>
+      </div>
+
+      <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);">
+        <div style="background:var(--surface);padding:1.25rem;text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.8rem;color:var(--cyan);">50</div>
+          <div style="font-size:0.75rem;letter-spacing:0.15em;color:var(--muted);margin-top:4px;">PC STATIONS</div>
+        </div>
+        <div style="background:var(--surface);padding:1.25rem;text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.8rem;color:var(--magenta);">PS5</div>
+          <div style="font-size:0.75rem;letter-spacing:0.15em;color:var(--muted);margin-top:4px;">CONSOLE</div>
+        </div>
+        <div style="background:var(--surface);padding:1.25rem;text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.8rem;color:var(--gold);">🚗</div>
+          <div style="font-size:0.75rem;letter-spacing:0.15em;color:var(--muted);margin-top:4px;">CAR SIM</div>
+        </div>
+        <div style="background:var(--surface);padding:1.25rem;text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.8rem;color:var(--cyan);">🎱</div>
+          <div style="font-size:0.75rem;letter-spacing:0.15em;color:var(--muted);margin-top:4px;">POOL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="reveal">
+    <div class="section-label">Transparent Pricing</div>
+    <h2 class="section-title">Choose Your <span style="color:var(--cyan)">Session</span></h2>
+    <p class="section-desc">Call us to confirm current rates and availability. Group bookings and tournament slots available.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal reveal-delay-1">
+      <div class="price-type">PC Gaming</div>
+      <div class="price-amount" style="color:var(--cyan);"><sup>₹</sup>30</div>
+      <div class="price-period">per hour / per seat</div>
+      <ul class="price-features">
+        <li class="active">RTX 50 Series GPU</li>
+        <li class="active">240Hz Monitor</li>
+        <li class="active">Mechanical Keyboard</li>
+        <li class="active">Gaming Headset</li>
+        <li class="active">All Trending Games</li>
+        <li>High-Speed LAN</li>
+      </ul>
+      <a href="tel:9653473934" class="btn-secondary" style="display:block;text-align:center;padding:0.75rem;">Book PC Session</a>
+    </div>
+
+    <div class="price-card featured reveal reveal-delay-2">
+      <div class="featured-badge">POPULAR</div>
+      <div class="price-type">PlayStation 5</div>
+      <div class="price-amount" style="background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;"><sup>₹</sup>60</div>
+      <div class="price-period">per hour / per session</div>
+      <ul class="price-features">
+        <li class="active">Sony PlayStation 5</li>
+        <li class="active">4K Gaming Display</li>
+        <li class="active">DualSense Controller</li>
+        <li class="active">Latest AAA Titles</li>
+        <li class="active">Multiplayer Co-op</li>
+        <li class="active">Comfortable Seating</li>
+      </ul>
+      <a href="tel:9653473934" class="btn-primary" style="display:block;text-align:center;padding:0.75rem;">Book PS5 Session</a>
+    </div>
+
+    <div class="price-card reveal reveal-delay-3">
+      <div class="price-type">Car Simulator</div>
+      <div class="price-amount" style="color:var(--magenta);"><sup>₹</sup>80</div>
+      <div class="price-period">per session</div>
+      <ul class="price-features">
+        <li class="active">Full Cockpit Setup</li>
+        <li class="active">Force Feedback Wheel</li>
+        <li class="active">Pedal Set</li>
+        <li class="active">Racing Games Library</li>
+        <li class="active">Immersive Display</li>
+        <li>Premium Experience</li>
+      </ul>
+      <a href="tel:9653473934" class="btn-secondary" style="display:block;text-align:center;padding:0.75rem;border-color:var(--magenta);color:var(--magenta);">Book Simulator</a>
+    </div>
+
+    <div class="price-card reveal reveal-delay-4">
+      <div class="price-type">Pool / Billiards</div>
+      <div class="price-amount" style="color:var(--gold);"><sup>₹</sup>50</div>
+      <div class="price-period">per game / per person</div>
+      <ul class="price-features">
+        <li class="active">Premium Table</li>
+        <li class="active">Professional Cues</li>
+        <li class="active">Walk-in Available</li>
+        <li class="active">1v1 or Group Play</li>
+        <li>Great Ambiance</li>
+        <li>Beginner Friendly</li>
+      </ul>
+      <a href="tel:9653473934" class="btn-secondary" style="display:block;text-align:center;padding:0.75rem;border-color:var(--gold);color:var(--gold);">Book Table</a>
+    </div>
+  </div>
+
+  <div class="reveal" style="margin-top:2rem;background:var(--surface);border:1px solid var(--border);padding:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <span style="font-size:1.5rem;">ℹ️</span>
+    <div>
+      <div style="font-weight:700;margin-bottom:4px;">Prices may vary — call to confirm</div>
+      <div style="color:var(--muted);font-size:0.9rem;">Rates shown are indicative. Group packages, tournament bookings, and weekend pricing available. Call <a href="tel:9653473934" style="color:var(--cyan);">9653473934</a> for latest rates.</div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews" style="background:var(--bg2);">
+  <div class="rating-hero reveal">
+    <div class="rating-num-big">4.9</div>
+    <div class="rating-info">
+      <div class="stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;margin-bottom:4px;">Outstanding Rating</div>
+      <div class="rating-count">Based on 266+ verified reviews · Justdial & Google</div>
+    </div>
+  </div>
+
+  <div class="reviews-grid">
+    <div class="review-card reveal reveal-delay-1">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">Fantastic gaming experience with high-quality graphics and absolutely zero lag during gameplay. The setup is top-notch — feels like a professional esports arena.</p>
+      <div class="review-author">Rahul M.</div>
+      <div class="review-source">GOOGLE REVIEW</div>
+    </div>
+
+    <div class="review-card reveal reveal-delay-2">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">The staff is incredibly friendly and helpful. From the moment you walk in, the vibe is welcoming and the ambiance is incredible. Best gaming spot in Dombivli, no debate.</p>
+      <div class="review-author">Priya S.</div>
+      <div class="review-source">JUSTDIAL REVIEW</div>
+    </div>
+
+    <div class="review-card reveal reveal-delay-3">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">Comfortable seating, great ambiance, and the car simulator is an absolute blast. Perfect place to spend an evening with friends. Will definitely come back!</p>
+      <div class="review-author">Arjun K.</div>
+      <div class="review-source">GOOGLE REVIEW</div>
+    </div>
+
+    <div class="review-card reveal reveal-delay-1">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">240Hz monitors are no joke — the smoothness is insane. Played CS2 here and the experience was premium. The PC specs are genuinely impressive for a gaming cafe.</p>
+      <div class="review-author">Vikram T.</div>
+      <div class="review-source">GOOGLE REVIEW</div>
+    </div>
+
+    <div class="review-card reveal reveal-delay-2">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">PS5 gaming with the DualSense controller felt amazing. The place has such a cool atmosphere. No complaints whatsoever — everything was well-maintained and clean.</p>
+      <div class="review-author">Sneha R.</div>
+      <div class="review-source">JUSTDIAL REVIEW</div>
+    </div>
+
+    <div class="review-card reveal reveal-delay-3">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text">Came for a birthday party and the staff managed everything perfectly. Pool table is great fun for non-gamers too. This place truly has something for everyone.</p>
+      <div class="review-author">Aditya P.</div>
+      <div class="review-source">GOOGLE REVIEW</div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="location-inner">
+    <div>
+      <div class="section-label reveal">Find Us</div>
+      <h2 class="section-title reveal reveal-delay-1">Visit <span style="color:var(--cyan)">Game Ground</span></h2>
+
+      <div class="reveal reveal-delay-2">
+        <div class="info-block">
+          <div class="info-icon">📍</div>
+          <div>
+            <div class="info-label">Address</div>
+            <div class="info-val">SS Business Park, Gardha Circle,<br>Azde Gaon, Dombivli East — 421201<br><span style="color:var(--muted);font-size:0.9rem;">Near Dombivli Station</span></div>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <div class="info-icon">📞</div>
+          <div>
+            <div class="info-label">Book a Session</div>
+            <div class="info-val"><a href="tel:9653473934" style="color:var(--cyan);text-decoration:none;">+91 96534 73934</a></div>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <div class="info-icon">🕐</div>
+          <div>
+            <div class="info-label">Opening Hours</div>
+            <div class="info-val">Mon – Sun: 10:00 AM – 11:00 PM<br><span style="color:var(--muted);font-size:0.9rem;">Open all days including holidays</span></div>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <div class="info-icon">📸</div>
+          <div>
+            <div class="info-label">Follow Us</div>
+            <div class="info-val">
+              <a href="https://instagram.com/gameground.gg" target="_blank" style="color:var(--magenta);text-decoration:none;">@gameground.gg</a>
+              <div style="color:var(--muted);font-size:0.85rem;margin-top:2px;">Kalyan branch: @gameground.gg</div>
+              <div style="color:var(--muted);font-size:0.85rem;">Dombivli branch: @gameground_dombivli</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-3" style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="tel:9653473934" class="btn-primary">Call & Book Now</a>
+        <a href="https://maps.google.com/?q=Game+Ground+Dombivli" target="_blank" class="btn-secondary">Get Directions</a>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="map-embed">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3767.0!2d73.0874002!3d19.2129955!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7bf5736f9c7a1%3A0x1aae44407de34da0!2sGame%20Ground%20%E2%80%93%20Dombivli%20Station%20Playstation%20Gaming%20Cafe%20%7C%20Pool%20%7C%20Car%20Simulator!5e0!3m2!1sen!2sin!4v1"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+        <div class="map-overlay"></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-top:none;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--muted);">19.2129°N, 73.0874°E</div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--gold);">★ 4.9 <span style="color:var(--muted);">on Google Maps</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#hero" class="nav-logo">GAME<span style="display:inline;-webkit-text-fill-color:white;">GROUND</span></a>
+      <p>Kalyan & Dombivli's Most Premium Gaming Cafe. 50 Series PCs · 240Hz · PS5 · Car Simulator · Pool.</p>
+      <div class="footer-social" style="margin-top:1rem;">
+        <a href="https://instagram.com/gameground.gg" target="_blank" class="social-btn" title="Instagram">📸</a>
+        <a href="tel:9653473934" class="social-btn" title="Call Us">📞</a>
+        <a href="https://maps.google.com/?q=Game+Ground+Dombivli" target="_blank" class="social-btn" title="Maps">📍</a>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <h4>Stations</h4>
+      <ul>
+        <li><a href="#services">PC Gaming (50 Series)</a></li>
+        <li><a href="#services">PlayStation 5</a></li>
+        <li><a href="#services">Car Simulator</a></li>
+        <li><a href="#services">Pool / Billiards</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#specs">Tech Specs</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#location">Location</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:9653473934">+91 96534 73934</a></li>
+        <li><a href="https://instagram.com/gameground_dombivli" target="_blank">@gameground_dombivli</a></li>
+        <li><a href="#location">Dombivli East, 421201</a></li>
+        <li><a href="#location">Near Dombivli Station</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2025 Game Ground · Dombivli Station · All rights reserved</p>
+    <div class="rating-badge">★ 4.9/5 · 266+ Reviews · Justdial & Google</div>
+  </div>
+</footer>
+
+<script>
+  // ── PARTICLES ──
+  (function() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (Math.random() > 0.5 ? 2 : 3) + 'px';
+      p.style.background = Math.random() > 0.5 ? '#00f5ff' : '#ff0080';
+      container.appendChild(p);
+    }
+  })();
+
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── MOBILE MENU ──
+  function toggleMenu() {
+    const nav = document.getElementById('mobileNav');
+    nav.classList.toggle('open');
+  }
+
+  // ── SMOOTH ANCHOR ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ── NAV ACTIVE STATE ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--cyan)' : '';
+    });
+  });
+
+  // ── SPEC BAR ANIMATION ──
+  const specBars = document.querySelectorAll('.spec-bar');
+  const widths = [];
+  specBars.forEach(b => { widths.push(b.style.width); b.style.width = '0'; });
+
+  const specObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        specBars.forEach((b, i) => {
+          setTimeout(() => { b.style.width = widths[i]; }, i * 100);
+        });
+        specObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const specsSection = document.getElementById('specs');
+  if (specsSection) specObserver.observe(specsSection);
+</script>
+
+</body>
+</html>
